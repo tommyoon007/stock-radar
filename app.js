@@ -178,7 +178,86 @@ function metrics(ticker) {
   });
 
   const approaching = lines.some((l) => l.ok && l.arrow === 'approach');
-  return { ticker, entry, price, changePct, lines, best, approaching, rsi: entry.rsi14 };
+  const high52 = num(entry.high52);
+  const gap52 = high52 ? ((price - high52) / high52) * 100 : null;
+  const m = { ticker, entry, price, changePct, lines, best, approaching, rsi: entry.rsi14, high52, gap52, trendPct: entry.trend_pct ?? 0 };
+  m.tip = makeTip(m);
+  return m;
+}
+
+/* ---------------- 모아의 매수·매도 팁 ----------------
+ * 입력: 실시간 현재가, 150·300일/150·300주선 근접도와 ▲/▼, RSI(14), 52주 전고점 여력
+ * 우선순위: 과열 익절 > 지지 초근접 매수 > 전고점 저항 > 지지선 하회 관망 > 근접/중립 코멘트
+ */
+function makeTip(m) {
+  const rsi = m.rsi;
+  const rsiTxt = rsi === null || rsi === undefined ? '—' : rsi.toFixed(1);
+  const ok = m.lines.filter((l) => l.ok);
+  const near = ok.find((l) => l.def.label === m.best.label) || null;
+  const gap = m.gap52;
+  const gapLabel = gap === null ? '' : `${gap > 0 ? '+' : ''}${gap.toFixed(1)}%`;
+  const day150 = m.lines.find((l) => l.def.key === 'd150');
+  const day300 = m.lines.find((l) => l.def.key === 'd300');
+  const bothUnder = day150.ok && day300.ok && day150.dist < 0 && day300.dist < 0;
+  const anyRecede = ok.some((l) => l.arrow === 'recede');
+  const nearApproach = Boolean(near && near.arrow === 'approach');
+
+  // 1) RSI 과열 → 익절
+  if (rsi !== null && rsi !== undefined && rsi >= 68) {
+    return { tone: 'hot', tag: '익절 검토', text: `🔴 과열 구간(RSI ${rsiTxt}) · 전고점 ${gapLabel} · 분할 익절 검토` };
+  }
+
+  // 2) 이평선 95%+ 초근접 + ▲ 접근 + RSI 여유 → 매수
+  if (m.best.prox >= 95 && nearApproach && rsi !== null && rsi !== undefined && rsi < 60) {
+    return {
+      tone: 'buy', tag: '매수 관심',
+      text: `🟢 ${m.best.label}선 지지 바짝 근접(${m.best.prox}%) · 반등 확인 후 분할매수 유효`,
+    };
+  }
+
+  // 3) 전고점 저항 근접 + RSI 60+ → 익절 라인 점검
+  if (gap !== null && gap >= -8 && rsi !== null && rsi !== undefined && rsi >= 60) {
+    return { tone: 'trim', tag: '익절 검토', text: `🟡 전고점 저항 근접(${gapLabel}) · 익절 라인 미리 점검` };
+  }
+
+  // 4) 150·300일선 모두 아래 + ▼ 이탈 → 관망
+  if (bothUnder && anyRecede) {
+    return {
+      tone: 'watch', tag: '관망',
+      text: `🟠 150·300일선 하회 · 150일선 ${day150.dist.toFixed(1)}% · 회복 전 관망`,
+    };
+  }
+
+  // 5) 88%+ 근접 + ▲ 접근 (RSI 중립)
+  if (m.best.prox >= 88 && nearApproach && near) {
+    if (near.dist > 0) {
+      return { tone: 'buy', tag: '매수 관심', text: `🟢 ${m.best.label}선 ${near.dist.toFixed(1)}% 위에서 접근 · 지지 확인 시 분할매수 관점` };
+    }
+    return { tone: 'neutral', tag: '관망', text: `🟡 ${m.best.label}선 ${Math.abs(near.dist).toFixed(1)}% 아래서 접근 · 돌파 확인 전 관망` };
+  }
+
+  // 6) 전고점 8% 이내
+  if (gap !== null && gap >= -8) {
+    return { tone: 'trim', tag: '익절 검토', text: `🟡 전고점 ${gapLabel} · 돌파 시도 구간, 익절선 점검` };
+  }
+
+  // 7) 모든 이평선 아래로 멀리
+  if (ok.length && ok.every((l) => l.dist < 0) && m.best.prox < 60) {
+    const d = near ? Math.abs(near.dist).toFixed(1) : '';
+    return { tone: 'watch', tag: '관망', text: `🟠 주요 이평선 모두 아래 · ${m.best.label}선까지 ${d}% 회복 필요` };
+  }
+
+  // 8) 모든 이평선 위 → 추세 유지
+  if (ok.length && ok.every((l) => l.dist > 0) && m.best.prox < 70 && near) {
+    return { tone: 'neutral', tag: '중립', text: `⚪ 이평선 위 흐름 유지 · 최근접 ${m.best.label} ${near.dist.toFixed(1)}% · 눌림 대기` };
+  }
+
+  // 9) 기본: 지지/저항 거리
+  if (near) {
+    const side = near.dist > 0 ? '위' : '아래';
+    return { tone: 'neutral', tag: '중립', text: `⚪ ${m.best.label}선 ${Math.abs(near.dist).toFixed(1)}% ${side} · 방향 확인 후 대응` };
+  }
+  return { tone: 'neutral', tag: '데이터 부족', text: '⚪ 이평선 데이터가 부족합니다' };
 }
 
 function allMetrics() {
@@ -250,7 +329,6 @@ function cardHtml(m, live) {
   const hot = m.best.prox >= 95;
   const closes = (e.closes || []).slice();
   if (live) closes.push(m.price);
-
   const bestChip = m.best.prox >= 0
     ? `<span class="chip best">최근접 ${m.best.prox}% · ${m.best.label}</span>`
     : '<span class="chip">데이터 부족</span>';
@@ -275,6 +353,7 @@ function cardHtml(m, live) {
     <div class="lines">
       ${m.lines.map(lineRow).join('')}
     </div>
+    <div class="tip ${m.tip.tone}"><span class="tip-tag">모아</span><span class="tip-text">${m.tip.text}</span></div>
   </article>`;
 }
 
@@ -303,6 +382,8 @@ function render() {
     near: rows.filter((m) => m.best.prox >= 95).length,
     approach: rows.filter((m) => m.approaching).length,
     rsi: rows.filter((m) => m.rsi >= 68).length,
+    buy: rows.filter((m) => m.tip.tone === 'buy').length,
+    trim: rows.filter((m) => m.tip.tone === 'hot' || m.tip.tone === 'trim').length,
   };
 
   document.querySelectorAll('[data-count]').forEach((el) => {
@@ -311,14 +392,16 @@ function render() {
 
   $('#stats').innerHTML = `
     <div class="stat"><b>${counts.all}</b><span>전체 종목</span></div>
-    <div class="stat hot"><b>${counts.near}</b><span>95%+ 초근접</span></div>
-    <div class="stat up"><b>${counts.approach}</b><span>▲ 접근중</span></div>
-    <div class="stat warn"><b>${counts.rsi}</b><span>RSI 68+</span></div>`;
+    <div class="stat buy"><b>${counts.buy}</b><span>🟢 매수 관심</span></div>
+    <div class="stat trim"><b>${counts.trim}</b><span>🔴 익절 검토</span></div>
+    <div class="stat hot"><b>${counts.near}</b><span>🔥 95%+ 초근접</span></div>`;
 
   let list = rows.filter((m) => {
     if (S.filter === 'near') return m.best.prox >= 95;
     if (S.filter === 'approach') return m.approaching;
     if (S.filter === 'rsi') return m.rsi >= 68;
+    if (S.filter === 'buy') return m.tip.tone === 'buy';
+    if (S.filter === 'trim') return m.tip.tone === 'hot' || m.tip.tone === 'trim';
     return true;
   });
 

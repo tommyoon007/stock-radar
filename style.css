@@ -149,6 +149,8 @@ h1 {
 .stat span { display: block; font-size: 10px; color: var(--muted2); margin-top: 1px; }
 .stat.hot b { color: var(--gold); }
 .stat.up b { color: var(--green); }
+.stat.buy b { color: var(--green); }
+.stat.trim b { color: var(--red); }
 .stat.warn b { color: var(--red); }
 
 /* ---------- filters ---------- */
@@ -381,6 +383,40 @@ h1 {
 
 .line.na .seg { background: #141b25; }
 .line.na .prox { color: var(--muted2); }
+
+/* ---------- 모아 팁 ---------- */
+.tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .022);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #b9c7d9;
+  letter-spacing: -0.1px;
+}
+.tip-tag {
+  flex: 0 0 auto;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  padding: 2px 4px;
+  margin-top: 1px;
+  border-radius: 4px;
+  color: #04110f;
+  background: var(--teal);
+  opacity: .85;
+}
+.tip-text { flex: 1 1 auto; }
+.tip.buy { border-color: rgba(55,214,122,.28); background: rgba(55,214,122,.06); color: #b9efcf; }
+.tip.trim { border-color: rgba(255,201,74,.28); background: rgba(255,201,74,.06); color: #ffe8b3; }
+.tip.hot { border-color: rgba(255,92,114,.3); background: rgba(255,92,114,.07); color: #ffc6ce; }
+.tip.watch { border-color: rgba(255,150,74,.28); background: rgba(255,150,74,.06); color: #ffd5b2; }
+.tip.neutral { color: #a9b8ca; }
 
 /* ---------- footer ---------- */
 .foot {

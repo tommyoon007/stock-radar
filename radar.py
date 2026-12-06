@@ -83,13 +83,16 @@ def fetch_daily(ticker, tries=3):
             ts = result.get("timestamp") or []
             quote = ((result.get("indicators") or {}).get("quote") or [{}])[0]
             closes = quote.get("close") or []
+            highs = quote.get("high") or []
             bars = []
-            for t, c in zip(ts, closes):
+            for i, (t, c) in enumerate(zip(ts, closes)):
                 if c is None:
                     continue
                 price = float(c)
                 if price > 0:
-                    bars.append((int(t), price))
+                    hi = highs[i] if i < len(highs) else None
+                    hi = float(hi) if hi is not None else price
+                    bars.append((int(t), price, hi))
             if len(bars) < 30:
                 raise ValueError(f"too few bars: {len(bars)}")
             return bars
@@ -136,7 +139,7 @@ def iso_week_key(epoch):
 def weekly_closes(bars):
     """일봉을 주 단위로 묶어 각 주의 마지막 종가를 시간순으로."""
     weeks = {}
-    for ts, close in bars:
+    for ts, close, _ in bars:
         weeks[iso_week_key(ts)] = close
     return [weeks[k] for k in sorted(weeks)]
 
@@ -152,8 +155,8 @@ def build_ticker(ticker, name):
     if not bars:
         return None
 
-    closes = [c for _, c in bars]
-    last_ts, last_close = bars[-1]
+    closes = [c for _, c, _ in bars]
+    last_ts, last_close, _ = bars[-1]
     asof = datetime.fromtimestamp(last_ts, tz=timezone.utc).strftime("%Y-%m-%d")
     prev_close = closes[-2] if len(closes) >= 2 else last_close
 
@@ -184,6 +187,12 @@ def build_ticker(ticker, name):
     close_5ago = closes[-6] if len(closes) >= 6 else closes[0]
     trend_pct = pct(last_close, close_5ago) or 0.0
 
+    # 52주(252거래일) 전고점 — 장중 고가 기준, 날짜도 함께
+    year = bars[-252:] if len(bars) >= 252 else bars
+    hi_bar = max(year, key=lambda b: b[2])
+    high52 = hi_bar[2]
+    high52_date = datetime.fromtimestamp(hi_bar[0], tz=timezone.utc).strftime("%Y-%m-%d")
+
     return {
         "name": name,
         "close": round(last_close, 2),
@@ -193,6 +202,9 @@ def build_ticker(ticker, name):
         "rsi14": round(rsi14(closes), 1) if rsi14(closes) is not None else None,
         "trend_pct": round(trend_pct, 2),
         "trend": "up" if trend_pct >= 1.0 else ("down" if trend_pct <= -1.0 else "flat"),
+        "high52": round(high52, 2),
+        "high52_date": high52_date,
+        "high52_gap": round(pct(last_close, high52) or 0.0, 2),
         "closes": [round(c, 2) for c in closes[-20:]],
         "lines": {
             "d150": line_entry(ma150, ma150_prev, close_5ago),

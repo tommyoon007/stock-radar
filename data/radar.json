@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-06T12:25:41Z",
- "generated_at_kst": "2026-12-06 21:25 KST",
+ "generated_at": "2026-12-06T12:29:49Z",
+ "generated_at_kst": "2026-12-06 21:29 KST",
  "source": "Yahoo Finance chart API (daily 10y, weekly resampled)",
  "note": "공개 시세만 담습니다. 보유 수량·평단가·평가액 등 개인정보는 포함하지 않습니다.",
  "count": 29,
@@ -14,6 +14,9 @@
    "rsi14": 46.9,
    "trend_pct": -3.53,
    "trend": "down",
+   "high52": 360.83,
+   "high52_date": "2026-11-13",
+   "high52_gap": -4.15,
    "closes": [
     342.37,
     350.69,
@@ -72,6 +75,9 @@
    "rsi14": 52.5,
    "trend_pct": 9.92,
    "trend": "up",
+   "high52": 60.18,
+   "high52_date": "2026-05-11",
+   "high52_gap": -58.03,
    "closes": [
     23.39,
     25.33,
@@ -130,6 +136,9 @@
    "rsi14": 48.0,
    "trend_pct": 0.16,
    "trend": "flat",
+   "high52": 287.2,
+   "high52_date": "2026-08-03",
+   "high52_gap": -11.38,
    "closes": [
     259.3,
     266.93,
@@ -188,6 +197,9 @@
    "rsi14": 45.9,
    "trend_pct": 1.55,
    "trend": "up",
+   "high52": 495.0,
+   "high52_date": "2026-06-03",
+   "high52_gap": -35.92,
    "closes": [
     293.69,
     319.48,
@@ -246,6 +258,9 @@
    "rsi14": 30.3,
    "trend_pct": -11.6,
    "trend": "down",
+   "high52": 42.08,
+   "high52_date": "2025-12-10",
+   "high52_gap": -70.84,
    "closes": [
     18.76,
     18.61,
@@ -304,6 +319,9 @@
    "rsi14": 57.9,
    "trend_pct": 12.4,
    "trend": "up",
+   "high52": 241.82,
+   "high52_date": "2026-04-16",
+   "high52_gap": -45.82,
    "closes": [
     119.52,
     127.99,
@@ -362,6 +380,9 @@
    "rsi14": 45.8,
    "trend_pct": 4.18,
    "trend": "up",
+   "high52": 380.78,
+   "high52_date": "2025-12-12",
+   "high52_gap": -34.86,
    "closes": [
     249.95,
     276.09,
@@ -420,6 +441,9 @@
    "rsi14": 71.1,
    "trend_pct": 2.19,
    "trend": "up",
+   "high52": 131.64,
+   "high52_date": "2026-12-02",
+   "high52_gap": -1.22,
    "closes": [
     116.75,
     119.12,
@@ -478,6 +502,9 @@
    "rsi14": 38.6,
    "trend_pct": -0.51,
    "trend": "flat",
+   "high52": 17.09,
+   "high52_date": "2025-12-19",
+   "high52_gap": -76.95,
    "closes": [
     3.99,
     4.06,
@@ -536,6 +563,9 @@
    "rsi14": 44.5,
    "trend_pct": -0.95,
    "trend": "flat",
+   "high52": 36.98,
+   "high52_date": "2026-01-06",
+   "high52_gap": -52.24,
    "closes": [
     18.51,
     18.7,
@@ -594,6 +624,9 @@
    "rsi14": 29.8,
    "trend_pct": -11.71,
    "trend": "down",
+   "high52": 14.85,
+   "high52_date": "2026-07-13",
+   "high52_gap": -73.6,
    "closes": [
     5.3,
     5.51,
@@ -652,6 +685,9 @@
    "rsi14": 45.6,
    "trend_pct": 3.79,
    "trend": "up",
+   "high52": 408.61,
+   "high52_date": "2026-05-18",
+   "high52_gap": -30.16,
    "closes": [
     284.78,
     288.15,
@@ -710,6 +746,9 @@
    "rsi14": 42.7,
    "trend_pct": 1.93,
    "trend": "up",
+   "high52": 142.35,
+   "high52_date": "2026-06-30",
+   "high52_gap": -58.9,
    "closes": [
     56.28,
     59.37,
@@ -768,6 +807,9 @@
    "rsi14": 51.1,
    "trend_pct": -1.72,
    "trend": "down",
+   "high52": 100.56,
+   "high52_date": "2026-11-16",
+   "high52_gap": -4.81,
    "closes": [
     95.67,
     96.03,
@@ -826,6 +868,9 @@
    "rsi14": 61.0,
    "trend_pct": 0.16,
    "trend": "flat",
+   "high52": 681.99,
+   "high52_date": "2026-11-05",
+   "high52_gap": -2.04,
    "closes": [
     652.7,
     655.81,
@@ -884,6 +929,9 @@
    "rsi14": 48.8,
    "trend_pct": -0.52,
    "trend": "flat",
+   "high52": 779.82,
+   "high52_date": "2026-09-24",
+   "high52_gap": -19.76,
    "closes": [
     610.15,
     641.37,
@@ -942,6 +990,9 @@
    "rsi14": 42.6,
    "trend_pct": -2.45,
    "trend": "down",
+   "high52": 11.44,
+   "high52_date": "2026-01-28",
+   "high52_gap": -37.24,
    "closes": [
     7.62,
     7.72,
@@ -1000,6 +1051,9 @@
    "rsi14": 53.6,
    "trend_pct": 10.75,
    "trend": "up",
+   "high52": 76.8,
+   "high52_date": "2026-05-08",
+   "high52_gap": -48.36,
    "closes": [
     35.41,
     37.75,
@@ -1058,6 +1112,9 @@
    "rsi14": 53.4,
    "trend_pct": 2.29,
    "trend": "up",
+   "high52": 156.92,
+   "high52_date": "2026-08-25",
+   "high52_gap": -7.88,
    "closes": [
     146.73,
     148.76,
@@ -1116,6 +1173,9 @@
    "rsi14": 27.1,
    "trend_pct": -8.69,
    "trend": "down",
+   "high52": 559.15,
+   "high52_date": "2026-11-04",
+   "high52_gap": -19.52,
    "closes": [
     530.61,
     545.18,
@@ -1174,6 +1234,9 @@
    "rsi14": 25.0,
    "trend_pct": -21.1,
    "trend": "down",
+   "high52": 198.4,
+   "high52_date": "2025-12-09",
+   "high52_gap": -67.54,
    "closes": [
     128.93,
     125.59,
@@ -1232,6 +1295,9 @@
    "rsi14": 36.4,
    "trend_pct": -4.84,
    "trend": "down",
+   "high52": 108.95,
+   "high52_date": "2026-04-16",
+   "high52_gap": -46.78,
    "closes": [
     63.41,
     63.95,
@@ -1290,6 +1356,9 @@
    "rsi14": 34.6,
    "trend_pct": -7.76,
    "trend": "down",
+   "high52": 243.37,
+   "high52_date": "2026-10-06",
+   "high52_gap": -42.96,
    "closes": [
     186.64,
     178.67,
@@ -1348,6 +1417,9 @@
    "rsi14": 53.9,
    "trend_pct": 3.34,
    "trend": "up",
+   "high52": 212.94,
+   "high52_date": "2026-10-12",
+   "high52_gap": -16.45,
    "closes": [
     160.38,
     169.2,
@@ -1406,6 +1478,9 @@
    "rsi14": 46.3,
    "trend_pct": 2.56,
    "trend": "up",
+   "high52": 90.51,
+   "high52_date": "2026-06-03",
+   "high52_gap": -23.47,
    "closes": [
     70.07,
     73.2,
@@ -1464,6 +1539,9 @@
    "rsi14": 42.7,
    "trend_pct": 0.17,
    "trend": "flat",
+   "high52": 671.83,
+   "high52_date": "2026-06-22",
+   "high52_gap": -34.39,
    "closes": [
     463.96,
     487.41,
@@ -1522,6 +1600,9 @@
    "rsi14": 44.9,
    "trend_pct": 2.63,
    "trend": "up",
+   "high52": 218.65,
+   "high52_date": "2026-06-22",
+   "high52_gap": -37.07,
    "closes": [
     136.53,
     146.76,
@@ -1580,6 +1661,9 @@
    "rsi14": 60.5,
    "trend_pct": 0.33,
    "trend": "flat",
+   "high52": 442.23,
+   "high52_date": "2026-11-05",
+   "high52_gap": -2.55,
    "closes": [
     422.65,
     422.16,
@@ -1638,6 +1722,9 @@
    "rsi14": 39.0,
    "trend_pct": -2.7,
    "trend": "down",
+   "high52": 53.0,
+   "high52_date": "2026-10-02",
+   "high52_gap": -85.72,
    "closes": [
     10.58,
     10.41,
