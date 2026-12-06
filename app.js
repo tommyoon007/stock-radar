@@ -409,7 +409,7 @@ function render() {
     <div class="stat"><b>${counts.all}</b><span>전체 종목</span></div>
     <div class="stat buy"><b>${counts.buy}</b><span>🟢 매수 관심</span></div>
     <div class="stat trim"><b>${counts.trim}</b><span>🔴 익절 검토</span></div>
-    <div class="stat hot"><b>${counts.near}</b><span>🔥 95%+ 초근접</span></div>`;
+    <div class="stat hot"><b>${counts.near}</b><span>🔥 95%+</span></div>`;
 
   let list = rows.filter((m) => {
     if (S.filter === 'near') return m.best.prox >= 95;
