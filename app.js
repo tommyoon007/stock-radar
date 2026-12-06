@@ -62,17 +62,16 @@ async function loadData() {
 }
 
 /* ---------------- 실시간 시세 ---------------- */
-function sparkUrl() {
-  const symbols = Object.keys(S.data.tickers).join(',');
-  return `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${encodeURIComponent(symbols)}` +
+function sparkUrl(symbols) {
+  return `https://query1.finance.yahoo.com/v7/finance/spark?symbols=${encodeURIComponent(symbols.join(','))}` +
     `&range=1d&interval=1m&includePrePost=true&_=${Date.now()}`;
 }
 
 const PROXIES = [
-  (u) => `https://proxy.cors.dev/${u}`,
   (u) => `https://cors.tools/proxy?url=${encodeURIComponent(u)}`,
-  (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  (u) => `https://proxy.cors.dev/${u}`,
   (u) => `https://api.cors.lol/?url=${encodeURIComponent(u)}`,
+  (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
 ];
 
 async function fetchWithTimeout(url) {
@@ -109,22 +108,32 @@ function parseSpark(json) {
   return out;
 }
 
-async function fetchLive() {
-  const url = sparkUrl();
+async function fetchBatch(symbols) {
+  const url = sparkUrl(symbols);
   for (const wrap of PROXIES) {
     try {
       const res = await fetchWithTimeout(wrap(url));
       if (!res || !res.ok) continue;
       const json = await res.json();
       const quotes = parseSpark(json);
-      if (Object.keys(quotes).length >= Math.max(5, Math.floor(Object.keys(S.data.tickers).length * 0.5))) {
-        return quotes;
-      }
+      if (Object.keys(quotes).length) return quotes;
     } catch (e) {
       /* 다음 프록시 */
     }
   }
-  return null;
+  return {};
+}
+
+// Yahoo spark 는 한 번에 20심볼까지만 받는다 → 15개씩 나누어 병렬 조회
+async function fetchLive() {
+  const all = Object.keys(S.data.tickers);
+  const chunks = [];
+  for (let i = 0; i < all.length; i += 15) chunks.push(all.slice(i, i + 15));
+
+  const settled = await Promise.all(chunks.map((c) => fetchBatch(c)));
+  const quotes = Object.assign({}, ...settled);
+  const need = Math.max(5, Math.floor(all.length * 0.5));
+  return Object.keys(quotes).length >= need ? quotes : null;
 }
 
 async function refreshLive(manual = false) {
