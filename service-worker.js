@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const VERSION = 'radar-20261206g';
+const VERSION = 'radar-20261206h';
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 
@@ -21,17 +21,24 @@ const SHELL = [
   'apple-touch-icon.png',
 ];
 
+const DATA = ['data/radar.json'];
+
+async function precache(cacheName, paths) {
+  const cache = await caches.open(cacheName);
+  await Promise.all(paths.map(async (path) => {
+    try {
+      const res = await fetch(new Request(path, { cache: 'reload' }));
+      if (res && res.ok) await cache.put(path, res.clone());
+    } catch (err) {
+      /* 한 파일이 실패해도 설치 자체는 계속 */
+    }
+  }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(SHELL_CACHE);
-    await Promise.all(SHELL.map(async (path) => {
-      try {
-        const res = await fetch(new Request(path, { cache: 'reload' }));
-        if (res && res.ok) await cache.put(path, res.clone());
-      } catch (err) {
-        /* 한 파일이 실패해도 설치 자체는 계속 */
-      }
-    }));
+    await precache(SHELL_CACHE, SHELL);
+    await precache(DATA_CACHE, DATA); // 오프라인에서도 마지막 기준 데이터를 보여 주기 위해
     await self.skipWaiting();
   })());
 });
