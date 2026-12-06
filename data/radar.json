@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-06T12:29:49Z",
- "generated_at_kst": "2026-12-06 21:29 KST",
+ "generated_at": "2026-12-06T12:39:21Z",
+ "generated_at_kst": "2026-12-06 21:39 KST",
  "source": "Yahoo Finance chart API (daily 10y, weekly resampled)",
  "note": "공개 시세만 담습니다. 보유 수량·평단가·평가액 등 개인정보는 포함하지 않습니다.",
  "count": 29,
