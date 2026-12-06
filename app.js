@@ -14,6 +14,16 @@ const LINE_DEFS = [
 const REFRESH_MS = 60000;
 const FETCH_TIMEOUT_MS = 7000;
 
+/* 상단 요약 겸 필터 버튼 (3열 × 2줄) */
+const STAT_DEFS = [
+  { filter: 'all', label: '전체 종목', icon: '', cls: '' },
+  { filter: 'buy', label: '매수 관심', icon: '🟢', cls: 'buy' },
+  { filter: 'trim', label: '익절 검토', icon: '🔴', cls: 'trim' },
+  { filter: 'near', label: '95%+', icon: '🔥', cls: 'hot' },
+  { filter: 'approach', label: '접근중', icon: '▲', cls: 'up' },
+  { filter: 'rsi', label: 'RSI 68+', icon: '⚠️', cls: 'warn' },
+];
+
 const S = {
   data: null,
   live: {},          // ticker -> { price, changePct, at }
@@ -401,15 +411,12 @@ function render() {
     trim: rows.filter((m) => m.tip.tone === 'hot' || m.tip.tone === 'trim').length,
   };
 
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    el.textContent = counts[el.dataset.count] ?? 0;
-  });
-
-  $('#stats').innerHTML = `
-    <div class="stat"><b>${counts.all}</b><span>전체 종목</span></div>
-    <div class="stat buy"><b>${counts.buy}</b><span>🟢 매수 관심</span></div>
-    <div class="stat trim"><b>${counts.trim}</b><span>🔴 익절 검토</span></div>
-    <div class="stat hot"><b>${counts.near}</b><span>🔥 95%+</span></div>`;
+  $('#stats').innerHTML = STAT_DEFS.map((d) => {
+    const on = S.filter === d.filter;
+    const icon = d.icon ? `<i class="ic" aria-hidden="true">${d.icon}</i>` : '';
+    return `<button class="stat ${d.cls}${on ? ' active' : ''}" type="button" data-filter="${d.filter}" aria-pressed="${on}" aria-label="${d.label} ${counts[d.filter] ?? 0}종목 보기">` +
+      `<b>${counts[d.filter] ?? 0}</b><span>${icon}${d.label}</span></button>`;
+  }).join('');
 
   let list = rows.filter((m) => {
     if (S.filter === 'near') return m.best.prox >= 95;
@@ -424,7 +431,12 @@ function render() {
   else if (S.sort === 'change') list.sort((a, b) => b.changePct - a.changePct);
   else list.sort((a, b) => (b.best.prox - a.best.prox) || a.ticker.localeCompare(b.ticker));
 
-  $('#shown').textContent = `${list.length}개 표시`;
+  const activeDef = STAT_DEFS.find((d) => d.filter === S.filter);
+  if (activeDef && S.filter !== 'all') {
+    $('#shown').innerHTML = `<span class="f-label">${activeDef.icon} ${activeDef.label}</span> ${list.length}개`;
+  } else {
+    $('#shown').textContent = `${list.length}개 표시`;
+  }
 
   const listEl = $('#list');
   if (!list.length) {
@@ -444,16 +456,14 @@ function render() {
 function bindEvents() {
   $('#refreshBtn').addEventListener('click', () => refreshLive(true));
 
-  $('#filters').addEventListener('click', (ev) => {
-    const btn = ev.target.closest('.chip-btn');
+  // 상단 요약 버튼: 누르면 그 조건만, 같은 버튼을 다시 누르면 전체로
+  $('#stats').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.stat[data-filter]');
     if (!btn) return;
-    S.filter = btn.dataset.filter;
-    document.querySelectorAll('.chip-btn').forEach((b) => {
-      const on = b === btn;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
+    const next = btn.dataset.filter;
+    S.filter = (S.filter === next && next !== 'all') ? 'all' : next;
     render();
+    focusResults();
   });
 
   $('#sortSel').addEventListener('change', (ev) => {
@@ -466,6 +476,52 @@ function bindEvents() {
   });
 }
 
+/* ---------------- 필터 후 카드 상단으로 ---------------- */
+function focusResults() {
+  const list = $('#list');
+  if (!list) return;
+  const rect = list.getBoundingClientRect();
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  // 카드 상단이 화면 위·아래로 벗어났거나 너무 아래에 있으면 맨 위로 부드럽게
+  if (rect.top < 8 || rect.top > vh * 0.55) {
+    list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* ---------------- PWA (설치 · 오프라인) ---------------- */
+let installPrompt = null;
+
+function setupPwa() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+
+  const btn = $('#installBtn');
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    installPrompt = ev;
+    if (btn) btn.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (btn) btn.hidden = true;
+  });
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch (e) { /* 무시 */ }
+      installPrompt = null;
+      btn.hidden = true;
+    });
+  }
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    document.documentElement.classList.add('standalone');
+  }
+}
+
 /* ---------------- 시작 ---------------- */
 (async function init() {
   try {
@@ -475,6 +531,7 @@ function bindEvents() {
     return;
   }
   bindEvents();
+  setupPwa();
   render();
   await refreshLive();
   schedule();

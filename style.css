@@ -36,6 +36,8 @@ body {
     radial-gradient(700px 320px at 90% 8%, rgba(77, 163, 255, .07), transparent 70%),
     var(--bg);
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden; /* 가로 스크롤 금지 */
 }
 
 .app {
@@ -51,8 +53,18 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
+
+.actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+.refresh.install {
+  color: var(--teal);
+  border-color: rgba(46,230,197,.4);
+  background: rgba(46,230,197,.09);
+  font-weight: 700;
+}
+.refresh[hidden] { display: none; }
 
 h1 {
   margin: 0;
@@ -124,72 +136,66 @@ h1 {
 
 .stamp { font-size: 11px; color: var(--muted2); }
 
-/* ---------- stats ---------- */
+/* ---------- stats : 3열 × 2줄 버튼 격자 ---------- */
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin: 4px 0 12px;
 }
 
 .stat {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: inherit;
+  color: var(--text);
   background: linear-gradient(180deg, rgba(255,255,255,.025), transparent), var(--card);
   border: 1px solid var(--line-soft);
   border-radius: 12px;
-  padding: 9px 8px;
+  padding: 9px 6px 8px;
   text-align: center;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color .15s, background .15s, box-shadow .15s, transform .1s;
 }
+.stat:active { transform: scale(.97); }
+.stat:focus-visible { outline: 2px solid rgba(46,230,197,.7); outline-offset: 2px; }
 .stat b {
   display: block;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.3px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
-.stat span { display: block; font-size: 10px; color: var(--muted2); margin-top: 1px; }
+.stat span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted2);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.stat .ic { font-style: normal; font-size: 10px; line-height: 1; }
 .stat.hot b { color: var(--gold); }
 .stat.up b { color: var(--green); }
 .stat.buy b { color: var(--green); }
 .stat.trim b { color: var(--red); }
 .stat.warn b { color: var(--red); }
 
-/* ---------- filters ---------- */
-.filters {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-  margin-bottom: 9px;
-}
-.filters::-webkit-scrollbar { display: none; }
-
-.chip-btn {
-  flex: 0 0 auto;
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 7px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: .15s;
-  white-space: nowrap;
-}
-.chip-btn b {
-  font-weight: 700;
-  color: var(--muted2);
-  margin-left: 2px;
-  font-variant-numeric: tabular-nums;
-}
-.chip-btn.active {
-  color: #04110f;
-  background: var(--teal);
+/* 눌린(활성) 버튼 테두리 */
+.stat.active {
   border-color: var(--teal);
+  background:
+    linear-gradient(180deg, rgba(46,230,197,.14), rgba(46,230,197,.03) 70%),
+    var(--card-hi);
+  box-shadow: 0 0 0 1px rgba(46,230,197,.35), 0 8px 22px -16px rgba(46,230,197,.9);
 }
-.chip-btn.active b { color: rgba(4,17,15,.65); }
+.stat.active span { color: #cfeae5; }
+.stat.active b { color: var(--teal); }
 
 /* ---------- sort ---------- */
 .sortbar {
@@ -199,6 +205,11 @@ h1 {
   margin: 0 2px 10px;
   font-size: 11.5px;
   color: var(--muted2);
+}
+.sortbar .f-label {
+  color: var(--teal);
+  font-weight: 700;
+  white-space: nowrap;
 }
 .sortbar label { letter-spacing: .3px; }
 #sortSel {
@@ -214,7 +225,7 @@ h1 {
 .shown { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 /* ---------- cards ---------- */
-.list { display: flex; flex-direction: column; gap: 9px; }
+.list { display: flex; flex-direction: column; gap: 9px; scroll-margin-top: 10px; }
 
 .card {
   background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)) , var(--card);
@@ -277,7 +288,8 @@ h1 {
   align-items: center;
   gap: 5px;
   margin: 7px 0 9px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 5px;
 }
 
 .chip {
@@ -440,4 +452,8 @@ h1 {
   .name { max-width: 96px; }
   .line { grid-template-columns: 38px 1fr 40px 30px; gap: 6px; }
   .price, .ticker { font-size: 15px; }
+  .stat b { font-size: 17.5px; }
+  .stat span { font-size: 10px; }
+  #refreshBtn .txt { display: none; }
+  .refresh { padding: 8px 10px; }
 }

@@ -6,8 +6,14 @@
 <title>📡 이평선 레이더 · 내 종목 29</title>
 <meta name="theme-color" content="#080b10">
 <meta name="description" content="보유 종목 29개의 150·300일/주 이동평균선 근접도를 실시간으로 보여주는 레이더">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이평선 레이더">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080b10'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%232ee6c5'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%232ee6c5' stroke-opacity='.55' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%232ee6c5' stroke-opacity='.25' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261206e">
+<link rel="stylesheet" href="style.css?v=20261206f">
 </head>
 <body>
 <div class="app">
@@ -17,9 +23,14 @@
         <h1>📡 이평선 레이더</h1>
         <p class="sub">내 종목 29 · 150/300 일·주선 근접도</p>
       </div>
-      <button id="refreshBtn" class="refresh" type="button" aria-label="새로고침">
-        <span class="ico">↻</span><span class="txt">새로고침</span>
-      </button>
+      <div class="actions">
+        <button id="installBtn" class="refresh install" type="button" aria-label="앱 설치" hidden>
+          <span class="ico">⤓</span><span class="txt">설치</span>
+        </button>
+        <button id="refreshBtn" class="refresh" type="button" aria-label="새로고침">
+          <span class="ico">↻</span><span class="txt">새로고침</span>
+        </button>
+      </div>
     </div>
 
     <div class="status-row">
@@ -28,16 +39,7 @@
     </div>
   </header>
 
-  <section class="stats" id="stats" aria-label="요약"></section>
-
-  <nav class="filters" id="filters" aria-label="필터">
-    <button class="chip-btn active" data-filter="all" type="button" aria-pressed="true">전체 <b data-count="all">0</b></button>
-    <button class="chip-btn" data-filter="near" type="button" aria-pressed="false">🔥 95%+ <b data-count="near">0</b></button>
-    <button class="chip-btn" data-filter="approach" type="button" aria-pressed="false">▲ 접근중 <b data-count="approach">0</b></button>
-    <button class="chip-btn" data-filter="rsi" type="button" aria-pressed="false">⚠️ RSI 68+ <b data-count="rsi">0</b></button>
-    <button class="chip-btn" data-filter="buy" type="button" aria-pressed="false">🟢 매수 관심 <b data-count="buy">0</b></button>
-    <button class="chip-btn" data-filter="trim" type="button" aria-pressed="false">🔴 익절 검토 <b data-count="trim">0</b></button>
-  </nav>
+  <section class="stats" id="stats" aria-label="요약 · 필터 버튼"></section>
 
   <div class="sortbar">
     <label for="sortSel">정렬</label>
@@ -55,8 +57,9 @@
     <p>공개 시세만 표시합니다 · 보유 수량·평단가 등 개인 정보 없음</p>
     <p>기준 데이터 <span id="dataStamp">—</span> · 자동 갱신 화~토 07:35 KST</p>
     <p class="hint">근접도 100% = 현재가가 그 선에 딱 붙음 · ▲ 접근 / ▼ 이탈은 최근 5거래일 흐름 · 시세는 Yahoo Finance 기준(수 초~수 분 지연 가능) · 팁은 참고용 판단 자료입니다</p>
+    <p class="hint">위 버튼을 누르면 그 조건의 종목만 모아 보여 줍니다 · 같은 버튼을 다시 누르면 전체로 돌아옵니다</p>
   </footer>
 </div>
-<script src="app.js?v=20261206e"></script>
+<script src="app.js?v=20261206f"></script>
 </body>
 </html>
