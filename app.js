@@ -493,9 +493,12 @@ let installPrompt = null;
 
 function setupPwa() {
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
+    const registerSw = () => {
       navigator.serviceWorker.register('service-worker.js').catch(() => {});
-    });
+    };
+    // load 이벤트가 이미 지나갔을 수 있으므로 readyState를 확인해 바로 등록
+    if (document.readyState === 'complete') registerSw();
+    else window.addEventListener('load', registerSw, { once: true });
   }
 
   const btn = $('#installBtn');
@@ -524,6 +527,7 @@ function setupPwa() {
 
 /* ---------------- 시작 ---------------- */
 (async function init() {
+  setupPwa();
   try {
     await loadData();
   } catch (err) {
@@ -531,7 +535,6 @@ function setupPwa() {
     return;
   }
   bindEvents();
-  setupPwa();
   render();
   await refreshLive();
   schedule();
