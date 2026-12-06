@@ -209,6 +209,12 @@ function makeTip(m) {
 
   // 2) 이평선 95%+ 초근접 + ▲ 접근 + RSI 여유 → 매수
   if (m.best.prox >= 95 && nearApproach && rsi !== null && rsi !== undefined && rsi < 60) {
+    if (near && near.dist < 0) {
+      return {
+        tone: 'buy', tag: '매수 관심',
+        text: `🟢 ${m.best.label}선 ${near.dist.toFixed(1)}% 아래 · 돌파 확인 후 분할매수 검토`,
+      };
+    }
     return {
       tone: 'buy', tag: '매수 관심',
       text: `🟢 ${m.best.label}선 지지 바짝 근접(${m.best.prox}%) · 반등 확인 후 분할매수 유효`,
@@ -224,7 +230,7 @@ function makeTip(m) {
   if (bothUnder && anyRecede) {
     return {
       tone: 'watch', tag: '관망',
-      text: `🟠 150·300일선 하회 · 150일선 ${day150.dist.toFixed(1)}% · 회복 전 관망`,
+      text: `🟠 150·300일선 하회 · 150일선까지 ${Math.abs(day150.dist).toFixed(1)}% 회복 필요`,
     };
   }
 
