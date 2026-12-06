@@ -348,7 +348,7 @@ function rsiChip(rsi) {
   return `<span class="chip ${cls}" title="일봉 RSI(14)">RSI ${rsi.toFixed(1)}</span>`;
 }
 
-function cardHtml(m, live) {
+function cardHtml(m, rank, live) {
   const e = m.entry;
   const chgCls = m.changePct > 0.005 ? 'up' : m.changePct < -0.005 ? 'down' : 'flat';
   const hot = m.best.prox >= 95;
@@ -358,9 +358,12 @@ function cardHtml(m, live) {
     ? `<span class="chip best">최근접 ${m.best.prox}% · ${m.best.label}</span>`
     : '<span class="chip">데이터 부족</span>';
 
+  const rankCls = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+
   return `<article class="card${hot ? ' hot' : ''}">
     <div class="card-head">
       <div class="ident">
+        <span class="rank ${rankCls}" title="현재 필터·정렬 기준 ${rank}위" aria-label="순위 ${rank}">${rank}</span>
         <span class="ticker">${m.ticker}</span>
         <span class="name">${e.name || ''}</span>
       </div>
@@ -442,7 +445,7 @@ function render() {
   if (!list.length) {
     listEl.innerHTML = '<div class="empty">조건에 맞는 종목이 없습니다</div>';
   } else {
-    listEl.innerHTML = list.map((m) => cardHtml(m, Boolean(S.live[m.ticker]))).join('');
+    listEl.innerHTML = list.map((m, i) => cardHtml(m, i + 1, Boolean(S.live[m.ticker]))).join('');
   }
 
   const status = statusHtml();

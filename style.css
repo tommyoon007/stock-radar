@@ -251,6 +251,41 @@ h1 {
 }
 
 .ident { min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+
+/* 순위 배지 : 현재 필터·정렬 순서 그대로 1번부터, 1~3위는 금·은·동 */
+.rank {
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid var(--line-soft);
+  background: rgba(132, 148, 168, .12);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.2px;
+  font-variant-numeric: tabular-nums;
+}
+.rank.top1 {
+  border-color: rgba(255, 201, 74, .55);
+  background: linear-gradient(150deg, #ffe8a3, #f5c451);
+  color: #1a1305;
+  box-shadow: 0 3px 12px -6px rgba(245, 196, 81, .9);
+}
+.rank.top2 {
+  border-color: rgba(139, 155, 180, .5);
+  background: linear-gradient(150deg, #48546b, #8b9bb4);
+  color: #e8eefb;
+}
+.rank.top3 {
+  border-color: rgba(184, 115, 51, .55);
+  background: linear-gradient(150deg, #e0a374, #b87333);
+  color: #2a1206;
+}
 .ticker {
   font-size: 16.5px;
   font-weight: 800;
@@ -449,7 +484,8 @@ h1 {
 }
 
 @media (max-width: 360px) {
-  .name { max-width: 96px; }
+  .name { max-width: 84px; }
+  .rank { width: 20px; height: 20px; font-size: 10px; border-radius: 6px; }
   .line { grid-template-columns: 38px 1fr 40px 30px; gap: 6px; }
   .price, .ticker { font-size: 15px; }
   .stat b { font-size: 17.5px; }
