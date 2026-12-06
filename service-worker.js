@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const VERSION = 'radar-20261206h';
+const VERSION = 'radar-20261206i';
 const SHELL_CACHE = `${VERSION}-shell`;
 const DATA_CACHE = `${VERSION}-data`;
 
