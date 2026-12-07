@@ -182,7 +182,7 @@ function metrics(ticker) {
   const price = live ? live.price : entry.close;
   const changePct = live && Number.isFinite(live.changePct) ? live.changePct : entry.change_pct;
 
-  let best = { prox: -1, label: '' };
+  let best = { prox: -1, label: '', dist: 0 };
   const lines = LINE_DEFS.map((def) => {
     const L = entry.lines && entry.lines[def.key];
     if (!L || !L.ok || !L.ma) return { def, ok: false };
@@ -192,7 +192,7 @@ function metrics(ticker) {
     let arrow = 'hold';
     if (diff < -0.03) arrow = 'approach';
     else if (diff > 0.03) arrow = 'recede';
-    if (prox > best.prox) best = { prox, label: def.label };
+    if (prox > best.prox) best = { prox, label: def.label, dist };
     return { def, ok: true, ma: L.ma, dist, prox, arrow };
   });
 
@@ -326,8 +326,15 @@ function lineRow(l) {
   const arrowChar = l.arrow === 'approach' ? '▲' : l.arrow === 'recede' ? '▼' : '·';
   const arrowText = l.arrow === 'approach' ? '접근' : l.arrow === 'recede' ? '이탈' : '유지';
   const distClass = l.dist > 0 ? 'pos' : 'neg';
+  // 지지/저항: 현재가가 그 선 위에 있으면 위에서 지지 확인, 아래에 있으면 아래에서 저항 돌파 시도
+  const above = l.dist >= 0;
+  const sideCls = above ? 'sup' : 'res';
+  const sideTxt = above ? '지지' : '저항';
+  const sideTitle = above
+    ? `${l.def.label}선 위 · 위에서 내려와 지지 확인하는 자리`
+    : `${l.def.label}선 아래 · 아래에서 올라와 저항 돌파를 시도하는 자리`;
   return `<div class="line">
-    <span class="lbl" title="${l.def.label}선 ${fmt2(l.ma)}">${l.def.label}<em class="${distClass}">${signed(l.dist, 1)}%</em></span>
+    <span class="lbl" title="${l.def.label}선 ${fmt2(l.ma)} · 현재가 ${Math.abs(l.dist).toFixed(1)}% ${above ? '위' : '아래'}">${l.def.label}<span class="meta"><em class="${distClass}">${signed(l.dist, 1)}%</em><b class="side ${sideCls}" title="${sideTitle}">${sideTxt}</b></span></span>
     ${gaugeHtml(l.prox, true)}
     <span class="prox">${l.prox}<small>%</small></span>
     <span class="arrow ${l.arrow}" title="${arrowText}">${arrowChar}<em>${arrowText}</em></span>
@@ -355,7 +362,7 @@ function cardHtml(m, rank, live) {
   const closes = (e.closes || []).slice();
   if (live) closes.push(m.price);
   const bestChip = m.best.prox >= 0
-    ? `<span class="chip best">최근접 ${m.best.prox}% · ${m.best.label}</span>`
+    ? `<span class="chip best">최근접 ${m.best.prox}% · ${m.best.label} <b class="side ${m.best.dist >= 0 ? 'sup' : 'res'}">${m.best.dist >= 0 ? '지지' : '저항'}</b></span>`
     : '<span class="chip">데이터 부족</span>';
 
   const rankCls = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';

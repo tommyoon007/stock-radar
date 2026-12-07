@@ -353,7 +353,7 @@ h1 {
 
 .line {
   display: grid;
-  grid-template-columns: 42px 1fr 44px 34px;
+  grid-template-columns: 60px 1fr 44px 34px;
   align-items: center;
   gap: 7px;
 }
@@ -376,6 +376,32 @@ h1 {
 }
 .lbl em.pos { color: rgba(55,214,122,.8); }
 .lbl em.neg { color: rgba(255,92,114,.8); }
+
+/* 거리 % 옆에 붙는 지지·저항 꼬리표 (같은 줄에 나란히) */
+.lbl .meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  min-width: 0;
+}
+.lbl .meta em { margin-top: 0; }
+
+/* 지지 = 현재가가 이평선 위(위에서 지지 확인) · 저항 = 이평선 아래(아래에서 돌파 시도) */
+.side {
+  display: inline-block;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 2px 3px 1px;
+  border-radius: 3px;
+  letter-spacing: -.2px;
+  white-space: nowrap;
+}
+.side.sup { color: #6df2db; background: rgba(46,230,197,.16); }
+.side.res { color: #ff97a6; background: rgba(255,92,114,.16); }
+.chip .side { font-size: 9.5px; padding: 0; background: none; letter-spacing: 0; }
 
 .gauge {
   display: flex;
@@ -486,7 +512,9 @@ h1 {
 @media (max-width: 360px) {
   .name { max-width: 84px; }
   .rank { width: 20px; height: 20px; font-size: 10px; border-radius: 6px; }
-  .line { grid-template-columns: 38px 1fr 40px 30px; gap: 6px; }
+  .line { grid-template-columns: 55px 1fr 40px 30px; gap: 6px; }
+  .lbl em { font-size: 8.5px; }
+  .side { font-size: 7.5px; padding: 2px 2px 1px; }
   .price, .ticker { font-size: 15px; }
   .stat b { font-size: 17.5px; }
   .stat span { font-size: 10px; }
